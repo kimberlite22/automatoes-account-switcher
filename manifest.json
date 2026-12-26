@@ -1,0 +1,33 @@
+{
+  "manifest_version": 3,
+  "name": "Roblox Extended Account Switcher",
+  "version": "0.1.0",
+  "description": "Extends Roblox's native Switch accounts menu beyond the 5-account limit without adding a separate toolbar button.",
+  "permissions": [
+    "cookies",
+    "storage"
+  ],
+  "host_permissions": [
+    "https://*.roblox.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.roblox.com/*",
+        "https://roblox.com/*"
+      ],
+      "js": [
+        "switcher-core.js",
+        "content.js"
+      ],
+      "css": [
+        "styles.css"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}

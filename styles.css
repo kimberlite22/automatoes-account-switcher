@@ -1,0 +1,52 @@
+[data-rbx-ext-hidden="1"] {
+  display: none !important;
+}
+
+.rbx-ext-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-surface-200, rgba(255, 255, 255, 0.08));
+}
+
+.rbx-ext-avatar-fallback {
+  user-select: none;
+}
+
+.rbx-ext-remove-btn {
+  opacity: 0;
+  transition: opacity 0.12s ease;
+  cursor: pointer;
+}
+
+li[data-rbx-ext-row="1"]:hover .rbx-ext-remove-btn,
+li[data-rbx-ext-row="1"]:focus-within .rbx-ext-remove-btn {
+  opacity: 0.85;
+}
+
+.rbx-ext-remove-btn:hover {
+  opacity: 1;
+}
+
+.rbx-ext-switching {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.rbx-ext-error-text {
+  color: var(--color-system-alert, #f44336) !important;
+}
+
+.rbx-ext-search-input {
+  box-sizing: border-box;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--color-stroke-standard, rgba(255, 255, 255, 0.16));
+  background: var(--color-surface-200, rgba(255, 255, 255, 0.06));
+  color: inherit;
+  outline: none;
+}
+
+.rbx-ext-search-input:focus {
+  border-color: var(--color-content-emphasis, currentColor);
+}
