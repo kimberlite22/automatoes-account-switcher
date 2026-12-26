@@ -158,7 +158,7 @@ test("a stale tab or a login changing during sync cannot overwrite saved account
     cookies: { get: async () => ({ value: "fixture-" + active }) },
     runtime: { onMessage: { addListener: fn => { listener = fn; } } }
   };
-  runInNewContext(source.replace(/^import .*$/m, ""), {
+  runInNewContext(source, {
     chrome, RobloxExtendedSwitcherCore: core,
     fetch: async () => {
       const id = active;

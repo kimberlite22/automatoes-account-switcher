@@ -1,5 +1,3 @@
-import "./switcher-core.js";
-
 const core = globalThis.RobloxExtendedSwitcherCore;
 const STORAGE_KEY = "rbxExtendedAccountsV1";
 const ROBLOX_COOKIE_URL = "https://www.roblox.com";

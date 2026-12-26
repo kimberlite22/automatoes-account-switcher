@@ -12,7 +12,7 @@ $sourceDir = $PSScriptRoot
 $targetDir = Join-Path $ExtensionsDir $FolderName
 New-Item -ItemType Directory -Path $targetDir -Force | Out-Null
 
-$files = @('manifest.json', 'switcher-core.js', 'background.js', 'content.js', 'styles.css')
+$files = @('manifest.json', 'switcher-core.js', 'background.js', 'worker.js', 'content.js', 'styles.css')
 foreach ($file in $files) {
     $src = Join-Path $sourceDir $file
     if (-not (Test-Path -LiteralPath $src -PathType Leaf)) {
