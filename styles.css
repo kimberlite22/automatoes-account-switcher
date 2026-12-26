@@ -37,7 +37,7 @@ li[data-rbx-ext-row="1"]:focus-within .rbx-ext-remove-btn {
   color: var(--color-system-alert, #f44336) !important;
 }
 
-.rbx-ext-search-input {
+.rbx-ext-search-wrap input.rbx-ext-search-input[type=search] {
   box-sizing: border-box;
   height: 36px;
   padding: 0 12px;
@@ -47,6 +47,6 @@ li[data-rbx-ext-row="1"]:focus-within .rbx-ext-remove-btn {
   outline: none;
 }
 
-.rbx-ext-search-input:focus {
+.rbx-ext-search-wrap input.rbx-ext-search-input[type=search]:focus {
   border-color: var(--color-content-emphasis, currentColor);
 }

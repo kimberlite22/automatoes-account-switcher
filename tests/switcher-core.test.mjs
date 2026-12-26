@@ -141,3 +141,46 @@ test("buildRobloxCookieDetails sets HttpOnly, Secure, Lax on .roblox.com", () =>
   assert.equal(details.value, "COOKIE_VAL");
   assert.ok(details.expirationDate > 1700000000);
 });
+
+test("a stale tab or a login changing during sync cannot overwrite saved accounts", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const { runInNewContext } = await import("node:vm");
+  const source = await readFile(new URL("../background.js", import.meta.url), "utf8");
+  let listener, stored, accessLevel;
+  let active = 1;
+  let changeDuringRequest = false;
+  const chrome = {
+    storage: { local: {
+      setAccessLevel: async options => { accessLevel = options.accessLevel; },
+      get: async () => structuredClone(stored || {}),
+      set: async data => { stored = structuredClone(data); }
+    } },
+    cookies: { get: async () => ({ value: "fixture-" + active }) },
+    runtime: { onMessage: { addListener: fn => { listener = fn; } } }
+  };
+  runInNewContext(source.replace(/^import .*$/m, ""), {
+    chrome, RobloxExtendedSwitcherCore: core,
+    fetch: async () => {
+      const id = active;
+      if (changeDuringRequest) active++;
+      return { ok: true, json: async () => ({ id }) };
+    }
+  });
+  const sync = userId => new Promise(resolve => listener(
+    { type: "SYNC_ACTIVE_USER", userId },
+    { url: "https://www.roblox.com/home" }, resolve
+  ));
+  assert.equal((await sync(1)).ok, true);
+  assert.equal(accessLevel, "TRUSTED_CONTEXTS");
+  const first = structuredClone(stored);
+  active = 2;
+  assert.equal((await sync(1)).ok, false);
+  assert.deepEqual(stored, first);
+  changeDuringRequest = true;
+  assert.equal((await sync(2)).ok, false);
+  assert.deepEqual(stored, first);
+  changeDuringRequest = false;
+  const result = await sync(3);
+  assert.equal(result.accounts.length, 2);
+  assert.ok(result.accounts.every(account => account.hasSession && !("cookie" in account)));
+});

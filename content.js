@@ -242,8 +242,7 @@
       li.classList.add("rbx-ext-switching");
       const resp = await sendBg({
         type: "SWITCH_ACCOUNT",
-        userId: account.userId,
-        currentUserId: currentActiveUser ? currentActiveUser.userId : ""
+        userId: account.userId
       });
       if (resp && resp.ok) {
         if (location.pathname.startsWith("/login")) {
@@ -265,8 +264,7 @@
 
   async function handleAddAccountFlow() {
     const resp = await sendBg({
-      type: "BEGIN_ADD_ACCOUNT",
-      currentUserId: currentActiveUser ? currentActiveUser.userId : ""
+      type: "BEGIN_ADD_ACCOUNT"
     });
     if (!resp || !resp.ok) return;
     location.assign("https://www.roblox.com/login");
@@ -469,7 +467,7 @@
   function scheduleEnhance() {
     if (scanScheduled) return;
     scanScheduled = true;
-    requestAnimationFrame(scanAndEnhance);
+    queueMicrotask(scanAndEnhance);
   }
 
   async function refreshAndEnhance() {
@@ -486,6 +484,9 @@
       for (const node of mutation.addedNodes) {
         if (!(node instanceof Element)) continue;
         if (
+          node.matches(LIST_SELECTOR) ||
+          node.matches(LIMIT_SELECTOR) ||
+          (node.matches("li") && !node.hasAttribute(ATTR_EXT_ROW) && node.parentElement?.matches(LIST_SELECTOR)) ||
           node.matches(DIALOG_SELECTOR) ||
           node.matches(LOGIN_SECTION_SELECTOR) ||
           node.querySelector(DIALOG_SELECTOR) ||
