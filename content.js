@@ -271,6 +271,11 @@
   }
 
   function findNativeAddButton(container) {
+    // The native footer label follows the account language.
+    const footer = container.querySelector(
+      ":scope > .padding-xlarge:not([data-rbx-ext-add-wrap]) > button.foundation-web-button"
+    );
+    if (footer) return footer;
     const buttons = container.querySelectorAll("button");
     for (const btn of buttons) {
       if (btn.closest(`[${ATTR_EXT_ADD_WRAP}]`)) continue;
