@@ -1,8 +1,15 @@
 {
   "manifest_version": 3,
-  "name": "Roblox Extended Account Switcher",
-  "version": "0.1.2",
-  "description": "Extends Roblox's native Switch accounts menu beyond the 5-account limit without adding a separate toolbar button.",
+  "name": "Automatoes Account Switcher",
+  "version": "0.2.0",
+  "description": "Extends Roblox's native Switch accounts menu beyond the 5-account limit without adding a separate toolbar popup.",
+  "homepage_url": "https://github.com/kimberlite22/automatoes-account-switcher",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
   "permissions": [
     "cookies",
     "storage"

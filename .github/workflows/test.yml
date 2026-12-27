@@ -1,0 +1,55 @@
+name: test
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run unit tests
+        run: node --test tests/switcher-core.test.mjs
+      - name: Verify manifest and icons
+        run: |
+          node -e '
+            const fs = require("fs");
+            const m = JSON.parse(fs.readFileSync("manifest.json", "utf8"));
+            if (m.manifest_version !== 3) throw new Error("Expected MV3");
+            if (!m.name || !m.version) throw new Error("Missing name/version");
+            for (const sz of ["16", "32", "48", "128"]) {
+              const p = m.icons && m.icons[sz];
+              if (!p || !fs.existsSync(p)) throw new Error("Missing icon " + sz + ": " + p);
+            }
+            for (const f of [m.background.service_worker, ...m.content_scripts[0].js, ...m.content_scripts[0].css]) {
+              if (!fs.existsSync(f)) throw new Error("Missing runtime file: " + f);
+            }
+            console.log("Manifest and runtime assets verified:", m.name, m.version);
+          '
+  package:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and inspect store zip
+        shell: pwsh
+        run: |
+          $zip = .\package.ps1
+          if (-not (Test-Path $zip)) { throw "Zip not created" }
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $a = [System.IO.Compression.ZipFile]::OpenRead($zip)
+          try {
+            $entries = $a.Entries | ForEach-Object { $_.FullName } | Sort-Object
+            Write-Host ($entries -join "`n")
+            if ($entries -notcontains 'manifest.json') { throw "manifest.json missing" }
+            if ($entries -notcontains 'icons/icon-128.png') { throw "icon-128.png missing" }
+            if ($entries | Where-Object { $_ -like 'tests/*' -or $_ -eq 'install-tachyon.ps1' }) {
+              throw "Dev file leaked into store zip"
+            }
+          } finally {
+            $a.Dispose()
+          }
